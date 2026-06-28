@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi perfil - Purchase Saga</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 60px auto; }
+        .card { border: 1px solid #ddd; border-radius: 8px; padding: 24px; }
+        a { color: #2563eb; }
+        button {
+            background: #dc2626; color: white; border: none; padding: 8px 16px;
+            border-radius: 6px; cursor: pointer; font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Sesión iniciada con Keycloak</h1>
+        <p><strong>Usuario:</strong> <span th:text="${username}">demo</span></p>
+        <p><strong>Email:</strong> <span th:text="${email}">-</span></p>
+        <p><strong>Roles:</strong> <span th:text="${roles}">-</span></p>
+        <hr>
+        <p>API: <a href="/swagger-ui.html">Swagger UI</a></p>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</body>
+</html>

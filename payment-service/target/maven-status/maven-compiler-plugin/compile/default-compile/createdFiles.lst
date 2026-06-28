@@ -1,0 +1,11 @@
+com\example\saga\payment\repository\PaymentRepository.class
+com\example\saga\payment\repository\ProcessedEventRepository.class
+com\example\saga\payment\service\PaymentService.class
+com\example\saga\payment\PaymentServiceApplication.class
+com\example\saga\payment\domain\Payment.class
+com\example\saga\payment\service\IdempotencyService.class
+com\example\saga\payment\kafka\PaymentCommandConsumer.class
+com\example\saga\payment\config\KafkaConfig.class
+com\example\saga\payment\domain\Payment$Status.class
+com\example\saga\payment\domain\ProcessedEvent.class
+com\example\saga\payment\kafka\PaymentEventProducer.class

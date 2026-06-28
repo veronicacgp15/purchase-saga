@@ -1,0 +1,11 @@
+com\example\saga\order\repository\ProcessedEventRepository.class
+com\example\saga\order\service\IdempotencyService.class
+com\example\saga\order\repository\OrderRepository.class
+com\example\saga\order\domain\OrderStatus.class
+com\example\saga\order\config\KafkaConfig.class
+com\example\saga\order\domain\ProcessedEvent.class
+com\example\saga\order\OrderServiceApplication.class
+com\example\saga\order\domain\Order.class
+com\example\saga\order\service\OrderService.class
+com\example\saga\order\kafka\OrderCommandConsumer.class
+com\example\saga\order\kafka\OrderEventProducer.class

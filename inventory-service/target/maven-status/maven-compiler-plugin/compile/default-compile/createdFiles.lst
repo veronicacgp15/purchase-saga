@@ -1,0 +1,14 @@
+com\example\saga\inventory\repository\ProcessedEventRepository.class
+com\example\saga\inventory\service\IdempotencyService.class
+com\example\saga\inventory\InventoryServiceApplication.class
+com\example\saga\inventory\repository\StockRepository.class
+com\example\saga\inventory\domain\ProcessedEvent.class
+com\example\saga\inventory\kafka\InventoryEventProducer.class
+com\example\saga\inventory\domain\Stock.class
+com\example\saga\inventory\domain\Reservation.class
+com\example\saga\inventory\repository\ReservationRepository.class
+com\example\saga\inventory\config\InventoryDataInitializer.class
+com\example\saga\inventory\kafka\InventoryCommandConsumer.class
+com\example\saga\inventory\domain\Reservation$Status.class
+com\example\saga\inventory\config\KafkaConfig.class
+com\example\saga\inventory\service\InventoryService.class

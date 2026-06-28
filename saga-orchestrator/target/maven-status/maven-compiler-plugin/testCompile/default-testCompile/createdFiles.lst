@@ -1,0 +1,4 @@
+com\example\saga\orchestrator\PurchaseApiIntegrationTest.class
+com\example\saga\orchestrator\SagaFlowIntegrationTest.class
+com\example\saga\orchestrator\support\AbstractIntegrationTest.class
+com\example\saga\orchestrator\config\TestSecurityConfig.class

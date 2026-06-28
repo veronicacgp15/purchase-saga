@@ -1,0 +1,13 @@
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\config\InventoryDataInitializer.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\config\KafkaConfig.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\domain\ProcessedEvent.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\domain\Reservation.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\domain\Stock.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\InventoryServiceApplication.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\kafka\InventoryCommandConsumer.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\kafka\InventoryEventProducer.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\repository\ProcessedEventRepository.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\repository\ReservationRepository.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\repository\StockRepository.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\service\IdempotencyService.java
+C:\Cursos\Java\purchase-saga\inventory-service\src\main\java\com\example\saga\inventory\service\InventoryService.java

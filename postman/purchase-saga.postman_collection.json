@@ -1,0 +1,324 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-purchase-saga-collection",
+    "name": "Purchase Saga API",
+    "description": "Colección para probar purchase-saga desde Postman.\n\n**Orden recomendado:**\n1. Carpeta **Health** — comprobar que todo está UP\n2. **Obtener token JWT** — guarda `accessToken` automáticamente\n3. **Compra exitosa** — guarda `sagaId` automáticamente\n4. **Consultar estado de saga** — repetir hasta ver COMPLETED o FAILED",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "keycloakUrl",
+      "value": "http://localhost:8180"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "sagaId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0 - Autenticación",
+      "item": [
+        {
+          "name": "Obtener token JWT (Keycloak)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Token obtenido (200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test('Respuesta contiene access_token', function () {",
+                  "    pm.expect(body).to.have.property('access_token');",
+                  "});",
+                  "",
+                  "if (body.access_token) {",
+                  "    pm.collectionVariables.set('accessToken', body.access_token);",
+                  "    console.log('accessToken guardado en variables de la colección');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "password" },
+                { "key": "client_id", "value": "saga-orchestrator" },
+                { "key": "username", "value": "demo" },
+                { "key": "password", "value": "demo123" }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloakUrl}}/realms/purchase-saga/protocol/openid-connect/token",
+              "host": ["{{keycloakUrl}}"],
+              "path": ["realms", "purchase-saga", "protocol", "openid-connect", "token"]
+            },
+            "description": "Obtiene el JWT del usuario `demo`.\n\nEl token se guarda en la variable `accessToken` y se usa automáticamente en el resto de peticiones (Bearer).\n\n**Caduca en ~5 minutos** — vuelve a ejecutar esta petición si recibes 401."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health (Actuator)",
+      "item": [
+        {
+          "name": "Health - saga-orchestrator",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "http://localhost:8080/actuator/health"
+          }
+        },
+        {
+          "name": "Health - order-service",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "http://localhost:8081/actuator/health"
+          }
+        },
+        {
+          "name": "Health - inventory-service",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "http://localhost:8082/actuator/health"
+          }
+        },
+        {
+          "name": "Health - payment-service",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "http://localhost:8083/actuator/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compras",
+      "item": [
+        {
+          "name": "Compra exitosa (paymentToken OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 202 Accepted', function () {",
+                  "    pm.response.to.have.status(202);",
+                  "});",
+                  "",
+                  "pm.test('Respuesta contiene sagaId', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('sagaId');",
+                  "    pm.expect(body.status).to.eql('PENDING');",
+                  "    pm.collectionVariables.set('sagaId', body.sagaId);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"items\": [\n    {\n      \"productId\": \"PROD-001\",\n      \"quantity\": 2,\n      \"unitPrice\": 29.99\n    }\n  ],\n  \"totalAmount\": 59.98,\n  \"paymentToken\": \"OK\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/purchases",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "purchases"]
+            },
+            "description": "Flujo feliz. Estado final esperado: `COMPLETED` (consulta con GET)."
+          },
+          "response": []
+        },
+        {
+          "name": "Compra con pago fallido (paymentToken FAIL)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 202 Accepted', function () {",
+                  "    pm.response.to.have.status(202);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "if (body.sagaId) {",
+                  "    pm.collectionVariables.set('sagaId', body.sagaId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"550e8400-e29b-41d4-a716-446655440001\",\n  \"items\": [\n    {\n      \"productId\": \"PROD-001\",\n      \"quantity\": 1,\n      \"unitPrice\": 29.99\n    }\n  ],\n  \"totalAmount\": 29.99,\n  \"paymentToken\": \"FAIL\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/purchases",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "purchases"]
+            },
+            "description": "Simula pago rechazado. Estado final esperado: `FAILED`."
+          },
+          "response": []
+        },
+        {
+          "name": "Compra con dos productos (PROD-001 + PROD-002)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 202) {",
+                  "    pm.collectionVariables.set('sagaId', pm.response.json().sagaId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"550e8400-e29b-41d4-a716-446655440002\",\n  \"items\": [\n    {\n      \"productId\": \"PROD-001\",\n      \"quantity\": 1,\n      \"unitPrice\": 29.99\n    },\n    {\n      \"productId\": \"PROD-002\",\n      \"quantity\": 3,\n      \"unitPrice\": 15.50\n    }\n  ],\n  \"totalAmount\": 76.49,\n  \"paymentToken\": \"OK\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/purchases",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "purchases"]
+            },
+            "description": "Prueba con varios ítems en el carrito."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Consultas",
+      "item": [
+        {
+          "name": "Consultar estado de saga",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Respuesta contiene sagaId y status', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('sagaId');",
+                  "    pm.expect(body).to.have.property('status');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/purchases/{{sagaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "purchases", "{{sagaId}}"]
+            },
+            "description": "Usa `sagaId` del último POST.\n\nRepite esta petición cada pocos segundos hasta ver `COMPLETED` o `FAILED`."
+          },
+          "response": []
+        },
+        {
+          "name": "Saga no encontrada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/purchases/00000000-0000-0000-0000-000000000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "purchases", "00000000-0000-0000-0000-000000000000"]
+            },
+            "description": "Prueba el manejo de error cuando el sagaId no existe."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

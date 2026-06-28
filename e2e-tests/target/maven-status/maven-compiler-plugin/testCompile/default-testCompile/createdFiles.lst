@@ -1,0 +1,3 @@
+com\example\saga\e2e\config\TestSecurityConfig.class
+com\example\saga\e2e\support\SagaE2EInfrastructure.class
+com\example\saga\e2e\PurchaseSagaE2ETest.class
